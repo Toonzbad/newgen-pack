@@ -23,11 +23,19 @@ on load:
 		set {tf::killfx::custom-sound} to "entity.warden.sonic_boom"
 
 function tfFxParticle(p: player, id: text, amount: integer, spread: number, speed: number):
-	# Executado na localização do jogador vivo que fez o abate.
-	execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.65 %{_spread}% %{_speed}% %{_amount}% force"
+	execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.8 %{_spread}% %{_speed}% %{_amount}% force"
+
+function tfFxRing(p: player, id: text, radius: number, y: number, points: integer):
+	# Desenha um círculo com pontos de partículas ao redor do jogador.
+	loop integers from 1 to {_points}:
+		set {_angle} to ((360 / {_points}) * (loop-number - 1))
+		set {_x} to {_radius} * cos({_angle})
+		set {_z} to {_radius} * sin({_angle})
+		execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~%{_x}% ~%{_y}% ~%{_z}% 0 0 0 0 1 force"
 
 function tfFxSound(p: player, id: text):
-	execute console command "execute at %{_p}% run minecraft:playsound minecraft:%{_id}% master @a[distance=..24] ~ ~ ~ 1 1"
+	# Som mais forte e audível para quem está perto do efeito.
+	execute console command "execute at %{_p}% run minecraft:playsound minecraft:%{_id}% master @a[distance=..32] ~ ~ ~ 2.2 0.8"
 
 function tfFxPlay(p: player):
 	set {_fx} to {tf::killfx}
@@ -38,42 +46,58 @@ function tfFxPlay(p: player):
 
 	if {_fx} is "warden":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "sculk_soul", 36, 0.45, 0.12)
-			# Sonic boom removido daqui: exige dados posicionais especiais.
+			tfFxParticle({_p}, "sculk_soul", 90, 1.2, 0.16)
+			tfFxParticle({_p}, "reverse_portal", 65, 1.3, 0.2)
+			tfFxRing({_p}, "sculk_soul", 2.4, 0.15, 24)
+			tfFxRing({_p}, "reverse_portal", 1.5, 1.1, 20)
 		set {_sound} to "entity.warden.sonic_boom"
 	else if {_fx} is "soulfire":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "soul_fire_flame", 42, 0.4, 0.08)
-			tfFxParticle({_p}, "soul", 20, 0.35, 0.1)
-		set {_sound} to "block.soul_sand.hit"
+			tfFxParticle({_p}, "soul_fire_flame", 100, 1.2, 0.12)
+			tfFxParticle({_p}, "soul", 70, 1, 0.12)
+			tfFxRing({_p}, "soul_fire_flame", 2.8, 0.15, 28)
+			tfFxRing({_p}, "soul", 2.1, 1.15, 24)
+			tfFxRing({_p}, "soul_fire_flame", 1.2, 2.1, 20)
+		set {_sound} to "block.soul_sand.break"
 	else if {_fx} is "fire":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "flame", 45, 0.4, 0.12)
-			tfFxParticle({_p}, "lava", 10, 0.3, 0.08)
-		set {_sound} to "entity.blaze.shoot"
+			tfFxParticle({_p}, "flame", 100, 1.1, 0.12)
+			tfFxParticle({_p}, "lava", 28, 0.8, 0.08)
+			tfFxRing({_p}, "flame", 2.5, 0.2, 24)
+			tfFxRing({_p}, "lava", 1.6, 1.2, 16)
+		set {_sound} to "entity.generic.explode"
 	else if {_fx} is "sakura":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "cherry_leaves", 50, 0.5, 0.08)
-			tfFxParticle({_p}, "happy_villager", 12, 0.35, 0.08)
-		set {_sound} to "block.cherry_leaves.place"
+			tfFxParticle({_p}, "cherry_leaves", 140, 1.5, 0.08)
+			tfFxParticle({_p}, "happy_villager", 45, 1.1, 0.12)
+			tfFxRing({_p}, "cherry_leaves", 3, 0.2, 32)
+			tfFxRing({_p}, "cherry_leaves", 2.2, 1.1, 28)
+			tfFxRing({_p}, "cherry_leaves", 1.3, 2, 20)
+		set {_sound} to "block.cherry_leaves.break"
 	else if {_fx} is "lightning":
 		if {tf::killfx::particles} is true:
 			tfFxParticle({_p}, "flash", 1, 0, 0)
-			tfFxParticle({_p}, "electric_spark", 30, 0.4, 0.15)
+			tfFxParticle({_p}, "electric_spark", 90, 1.2, 0.2)
+			tfFxRing({_p}, "electric_spark", 2.5, 0.2, 24)
 		set {_sound} to "entity.lightning_bolt.impact"
 	else if {_fx} is "totem":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "totem_of_undying", 40, 0.4, 0.12)
-			tfFxParticle({_p}, "happy_villager", 15, 0.35, 0.08)
+			tfFxParticle({_p}, "totem_of_undying", 100, 1.1, 0.14)
+			tfFxParticle({_p}, "happy_villager", 50, 0.9, 0.12)
+			tfFxRing({_p}, "totem_of_undying", 2.4, 0.2, 24)
+			tfFxRing({_p}, "totem_of_undying", 1.5, 1.2, 20)
 		set {_sound} to "item.totem.use"
 	else if {_fx} is "ender":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "portal", 45, 0.4, 0.35)
-			tfFxParticle({_p}, "reverse_portal", 18, 0.3, 0.1)
+			tfFxParticle({_p}, "portal", 100, 1.2, 0.45)
+			tfFxParticle({_p}, "reverse_portal", 70, 1, 0.18)
+			tfFxRing({_p}, "portal", 2.6, 0.2, 24)
+			tfFxRing({_p}, "reverse_portal", 1.6, 1.2, 20)
 		set {_sound} to "block.portal.trigger"
 	else if {_fx} is "custom":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, {tf::killfx::custom-particle}, 40, 0.4, 0.1)
+			tfFxParticle({_p}, {tf::killfx::custom-particle}, 90, 1.2, 0.14)
+			tfFxRing({_p}, {tf::killfx::custom-particle}, 2.5, 0.2, 24)
 		if {tf::killfx::sound} is true:
 			tfFxSound({_p}, {tf::killfx::custom-sound})
 		stop
@@ -96,37 +120,37 @@ function tfFxOpenMenu(p: player):
 	set {_label} to "&eWarden"
 	if {_current} is "warden":
 		set {_label} to "&a✔ &eWarden"
-	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e som do Warden" and "&8Clique para selecionar"
+	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Anel sculk/portal e som grave" and "&8Clique para selecionar"
 
 	set {_label} to "&eSoul fire"
 	if {_current} is "soulfire":
 		set {_label} to "&a✔ &eSoul fire"
-	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Chamas azuis e partículas de alma" and "&8Clique para selecionar"
+	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Três círculos de fogo das almas" and "&8Clique para selecionar"
 
 	set {_label} to "&eFogo"
 	if {_current} is "fire":
 		set {_label} to "&a✔ &eFogo"
-	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Chamas e lava" and "&8Clique para selecionar"
+	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Explosão de chamas e anel de fogo" and "&8Clique para selecionar"
 
 	set {_label} to "&eSakura"
 	if {_current} is "sakura":
 		set {_label} to "&a✔ &eSakura"
-	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Folhas de cerejeira e partículas verdes" and "&8Clique para selecionar"
+	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Chuva de pétalas e círculos de sakura" and "&8Clique para selecionar"
 
 	set {_label} to "&eRelâmpago"
 	if {_current} is "lightning":
 		set {_label} to "&a✔ &eRelâmpago"
-	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas elétricas" and "&8Clique para selecionar"
+	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas e anel elétrico" and "&8Clique para selecionar"
 
 	set {_label} to "&eTotem"
 	if {_current} is "totem":
 		set {_label} to "&a✔ &eTotem"
-	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Efeito de totem e aldeão feliz" and "&8Clique para selecionar"
+	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Explosão verde e dois anéis" and "&8Clique para selecionar"
 
 	set {_label} to "&eEnder"
 	if {_current} is "ender":
 		set {_label} to "&a✔ &eEnder"
-	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Portal e partículas reversas" and "&8Clique para selecionar"
+	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Nuvem de portal e círculos" and "&8Clique para selecionar"
 
 	set {_label} to "&ePersonalizado"
 	if {_current} is "custom":
@@ -157,7 +181,7 @@ command /tfkillfxtest:
 			send "{@prefix} &cO efeito está desativado no menu." to player
 			stop
 		tfFxPlay(player)
-		send "{@prefix} &aTeste enviado na sua posição. Efeito selecionado: &f%{tf::killfx}%" to player
+		send "{@prefix} &aTeste do efeito enviado. Selecionado: &f%{tf::killfx}%" to player
 
 on inventory click:
 	name of event-inventory is "&8Efeitos de kill"
@@ -232,9 +256,8 @@ on inventory click:
 	wait 1 tick
 	tfFxOpenMenu(player)
 
-# O script principal também trata a morte e pode mudar o estado para
-# "ending" no último abate. Aceitamos running/ending e fazemos o efeito
-# na posição do atacante (vivo), não no jogador morto/respawnando.
+# Toca o efeito na localização do atacante vivo, não na vítima morta.
+# O estado ending também é válido para o último abate da partida.
 on death of player:
 	if {tf::state} is "running" or "ending":
 		if attacker is a player:
