@@ -1,0 +1,230 @@
+# ============================================================
+# TEAM FIGHT - Efeitos visuais de kill (módulo complementar)
+# Skript 2.9+ | Paper 1.21.11
+#
+# Este arquivo é um módulo adicional: pode ser carregado junto do
+# script principal sem substituir as funções existentes.
+# /tfkillfx abre o menu de seleção e configuração.
+# Permissão: practice.admin
+# ============================================================
+
+on load:
+	if {tf::killfx} is not set:
+		set {tf::killfx} to "warden"
+	if {tf::killfx::particles} is not set:
+		set {tf::killfx::particles} to true
+	if {tf::killfx::sound} is not set:
+		set {tf::killfx::sound} to true
+	if {tf::killfx::custom-particle} is not set:
+		set {tf::killfx::custom-particle} to "cherry_leaves"
+	if {tf::killfx::custom-sound} is not set:
+		set {tf::killfx::custom-sound} to "entity.warden.sonic_boom"
+
+function tfFxParticle(p: player, id: text, amount: integer, spread: number, speed: number):
+	execute console command "execute at %{_p}% run particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.65 %{_spread}% %{_speed}% %{_amount}% force"
+
+function tfFxSound(p: player, id: text):
+	execute console command "execute at %{_p}% run playsound minecraft:%{_id}% master @a[distance=..24] ~ ~ ~ 1 1"
+
+function tfFxPlay(p: player):
+	set {_fx} to {tf::killfx}
+	if {_fx} is not set:
+		set {_fx} to "warden"
+	if {_fx} is "off":
+		stop
+
+	if {_fx} is "warden":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "sculk_soul", 36, 0.45, 0.12)
+			tfFxParticle({_p}, "sonic_boom", 1, 0, 0)
+		set {_sound} to "entity.warden.sonic_boom"
+	else if {_fx} is "soulfire":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "soul_fire_flame", 42, 0.4, 0.08)
+			tfFxParticle({_p}, "soul", 20, 0.35, 0.1)
+		set {_sound} to "block.soul_sand.hit"
+	else if {_fx} is "fire":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "flame", 45, 0.4, 0.12)
+			tfFxParticle({_p}, "lava", 10, 0.3, 0.08)
+		set {_sound} to "entity.blaze.shoot"
+	else if {_fx} is "sakura":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "cherry_leaves", 50, 0.5, 0.08)
+			tfFxParticle({_p}, "happy_villager", 12, 0.35, 0.08)
+		set {_sound} to "block.cherry_leaves.place"
+	else if {_fx} is "lightning":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "flash", 1, 0, 0)
+			tfFxParticle({_p}, "electric_spark", 30, 0.4, 0.15)
+		set {_sound} to "entity.lightning_bolt.impact"
+	else if {_fx} is "totem":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "totem_of_undying", 40, 0.4, 0.12)
+			tfFxParticle({_p}, "happy_villager", 15, 0.35, 0.08)
+		set {_sound} to "item.totem.use"
+	else if {_fx} is "ender":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, "portal", 45, 0.4, 0.35)
+			tfFxParticle({_p}, "reverse_portal", 18, 0.3, 0.1)
+		set {_sound} to "block.portal.trigger"
+	else if {_fx} is "custom":
+		if {tf::killfx::particles} is true:
+			tfFxParticle({_p}, {tf::killfx::custom-particle}, 40, 0.4, 0.1)
+		if {tf::killfx::sound} is true:
+			tfFxSound({_p}, {tf::killfx::custom-sound})
+		stop
+	else:
+		stop
+
+	if {tf::killfx::sound} is true:
+		tfFxSound({_p}, {_sound})
+
+function tfFxOpenMenu(p: player):
+	set {_g} to chest inventory with 3 rows named "&8Efeitos de kill"
+	set {_current} to {tf::killfx}
+	set {_particle-toggle} to "&cDesativadas"
+	if {tf::killfx::particles} is true:
+		set {_particle-toggle} to "&aAtivadas"
+	set {_sound-toggle} to "&cDesativado"
+	if {tf::killfx::sound} is true:
+		set {_sound-toggle} to "&aAtivado"
+
+	set {_label} to "&eWarden"
+	if {_current} is "warden":
+		set {_label} to "&a✔ &eWarden"
+	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e sonic boom", "&8Clique para selecionar"
+
+	set {_label} to "&eSoul fire"
+	if {_current} is "soulfire":
+		set {_label} to "&a✔ &eSoul fire"
+	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Chamas azuis e partículas de alma", "&8Clique para selecionar"
+
+	set {_label} to "&eFogo"
+	if {_current} is "fire":
+		set {_label} to "&a✔ &eFogo"
+	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Chamas e lava", "&8Clique para selecionar"
+
+	set {_label} to "&eSakura"
+	if {_current} is "sakura":
+		set {_label} to "&a✔ &eSakura"
+	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Folhas de cerejeira e partículas verdes", "&8Clique para selecionar"
+
+	set {_label} to "&eRelâmpago"
+	if {_current} is "lightning":
+		set {_label} to "&a✔ &eRelâmpago"
+	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas elétricas", "&8Clique para selecionar"
+
+	set {_label} to "&eTotem"
+	if {_current} is "totem":
+		set {_label} to "&a✔ &eTotem"
+	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Efeito de totem e aldeão feliz", "&8Clique para selecionar"
+
+	set {_label} to "&eEnder"
+	if {_current} is "ender":
+		set {_label} to "&a✔ &eEnder"
+	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Portal e partículas reversas", "&8Clique para selecionar"
+
+	set {_label} to "&ePersonalizado"
+	if {_current} is "custom":
+		set {_label} to "&a✔ &ePersonalizado"
+	set slot 7 of {_g} to amethyst shard named "%{_label}%" with lore "&7Usa as opções personalizadas abaixo", "&8Clique para selecionar"
+
+	set {_label} to "&cDesativado"
+	if {_current} is "off":
+		set {_label} to "&a✔ &cDesativado"
+	set slot 8 of {_g} to barrier named "%{_label}%" with lore "&7Não mostrar efeitos de kill", "&8Clique para selecionar"
+
+	set slot 11 of {_g} to glowstone dust named "&ePartículas: %{_particle-toggle}%" with lore "&7Clique para ligar ou desligar"
+	set slot 13 of {_g} to note block named "&eSons: %{_sound-toggle}%" with lore "&7Clique para ligar ou desligar"
+	set slot 15 of {_g} to book named "&bPartícula personalizada" with lore "&7Atual: &f%{tf::killfx::custom-particle}%", "&8Clique para alternar a partícula"
+	set slot 16 of {_g} to music disc named "&bSom personalizado" with lore "&7Atual: &f%{tf::killfx::custom-sound}%", "&8Clique para alternar o som"
+	set slot 22 of {_g} to paper named "&7Selecionado: &f%{_current}%" with lore "&8A configuração é salva automaticamente"
+	open {_g} to {_p}
+
+command /tfkillfx:
+	permission: practice.admin
+	permission message: {@prefix} &cSem permissão.
+	trigger:
+		tfFxOpenMenu(player)
+
+on inventory click:
+	name of event-inventory is "&8Efeitos de kill"
+	cancel event
+	if clicked inventory is player's inventory:
+		stop
+	set {_slot} to index of event-slot
+	if {_slot} is 0:
+		set {tf::killfx} to "warden"
+	else if {_slot} is 1:
+		set {tf::killfx} to "soulfire"
+	else if {_slot} is 2:
+		set {tf::killfx} to "fire"
+	else if {_slot} is 3:
+		set {tf::killfx} to "sakura"
+	else if {_slot} is 4:
+		set {tf::killfx} to "lightning"
+	else if {_slot} is 5:
+		set {tf::killfx} to "totem"
+	else if {_slot} is 6:
+		set {tf::killfx} to "ender"
+	else if {_slot} is 7:
+		set {tf::killfx} to "custom"
+	else if {_slot} is 8:
+		set {tf::killfx} to "off"
+	else if {_slot} is 11:
+		if {tf::killfx::particles} is true:
+			set {tf::killfx::particles} to false
+		else:
+			set {tf::killfx::particles} to true
+	else if {_slot} is 13:
+		if {tf::killfx::sound} is true:
+			set {tf::killfx::sound} to false
+		else:
+			set {tf::killfx::sound} to true
+	else if {_slot} is 15:
+		set {_current} to {tf::killfx::custom-particle}
+		if {_current} is "cherry_leaves":
+			set {tf::killfx::custom-particle} to "sculk_soul"
+		else if {_current} is "sculk_soul":
+			set {tf::killfx::custom-particle} to "soul_fire_flame"
+		else if {_current} is "soul_fire_flame":
+			set {tf::killfx::custom-particle} to "flame"
+		else if {_current} is "flame":
+			set {tf::killfx::custom-particle} to "electric_spark"
+		else if {_current} is "electric_spark":
+			set {tf::killfx::custom-particle} to "totem_of_undying"
+		else if {_current} is "totem_of_undying":
+			set {tf::killfx::custom-particle} to "portal"
+		else:
+			set {tf::killfx::custom-particle} to "cherry_leaves"
+		set {tf::killfx} to "custom"
+	else if {_slot} is 16:
+		set {_current} to {tf::killfx::custom-sound}
+		if {_current} is "entity.warden.sonic_boom":
+			set {tf::killfx::custom-sound} to "block.soul_sand.hit"
+		else if {_current} is "block.soul_sand.hit":
+			set {tf::killfx::custom-sound} to "entity.blaze.shoot"
+		else if {_current} is "entity.blaze.shoot":
+			set {tf::killfx::custom-sound} to "block.cherry_leaves.place"
+		else if {_current} is "block.cherry_leaves.place":
+			set {tf::killfx::custom-sound} to "entity.lightning_bolt.impact"
+		else if {_current} is "entity.lightning_bolt.impact":
+			set {tf::killfx::custom-sound} to "item.totem.use"
+		else if {_current} is "item.totem.use":
+			set {tf::killfx::custom-sound} to "block.portal.trigger"
+		else:
+			set {tf::killfx::custom-sound} to "entity.warden.sonic_boom"
+		set {tf::killfx} to "custom"
+	else:
+		stop
+	wait 1 tick
+	tfFxOpenMenu(player)
+
+# Complementa o evento de morte do script principal sem limpar drops,
+# alterar estatísticas ou interferir nos demais handlers.
+on death of player:
+	if {tf::state} is "running":
+		if attacker is a player:
+			if attacker is not victim:
+				tfFxPlay(victim)
