@@ -3,12 +3,10 @@
 # Skript 2.9+ | Paper 1.21.11
 #
 # INSTALAÇÃO:
-# Coloque este arquivo junto do script principal em:
 # plugins/Skript/scripts/teamfight-killfx.sk
-# Não substitui nem contém o teamfight.sk principal.
-# Depois execute: /sk reload teamfight-killfx
-#
-# /tfkillfx abre o menu de configuração.
+# Módulo adicional; não substitui o teamfight.sk principal.
+# Recarregue com: /sk reload teamfight-killfx
+# /tfkillfx abre o menu; /tfkillfxtest testa o efeito selecionado.
 # Permissão: practice.admin
 # ============================================================
 
@@ -25,10 +23,11 @@ on load:
 		set {tf::killfx::custom-sound} to "entity.warden.sonic_boom"
 
 function tfFxParticle(p: player, id: text, amount: integer, spread: number, speed: number):
-	execute console command "execute at %{_p}% run particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.65 %{_spread}% %{_speed}% %{_amount}% force"
+	# Executado na localização do jogador vivo que fez o abate.
+	execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.65 %{_spread}% %{_speed}% %{_amount}% force"
 
 function tfFxSound(p: player, id: text):
-	execute console command "execute at %{_p}% run playsound minecraft:%{_id}% master @a[distance=..24] ~ ~ ~ 1 1"
+	execute console command "execute at %{_p}% run minecraft:playsound minecraft:%{_id}% master @a[distance=..24] ~ ~ ~ 1 1"
 
 function tfFxPlay(p: player):
 	set {_fx} to {tf::killfx}
@@ -40,7 +39,7 @@ function tfFxPlay(p: player):
 	if {_fx} is "warden":
 		if {tf::killfx::particles} is true:
 			tfFxParticle({_p}, "sculk_soul", 36, 0.45, 0.12)
-			tfFxParticle({_p}, "sonic_boom", 1, 0, 0)
+			# Sonic boom removido daqui: exige dados posicionais especiais.
 		set {_sound} to "entity.warden.sonic_boom"
 	else if {_fx} is "soulfire":
 		if {tf::killfx::particles} is true:
@@ -97,7 +96,7 @@ function tfFxOpenMenu(p: player):
 	set {_label} to "&eWarden"
 	if {_current} is "warden":
 		set {_label} to "&a✔ &eWarden"
-	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e sonic boom" and "&8Clique para selecionar"
+	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e som do Warden" and "&8Clique para selecionar"
 
 	set {_label} to "&eSoul fire"
 	if {_current} is "soulfire":
@@ -150,6 +149,15 @@ command /tfkillfx:
 	permission: practice.admin
 	trigger:
 		tfFxOpenMenu(player)
+
+command /tfkillfxtest:
+	permission: practice.admin
+	trigger:
+		if {tf::killfx} is "off":
+			send "{@prefix} &cO efeito está desativado no menu." to player
+			stop
+		tfFxPlay(player)
+		send "{@prefix} &aTeste enviado na sua posição. Efeito selecionado: &f%{tf::killfx}%" to player
 
 on inventory click:
 	name of event-inventory is "&8Efeitos de kill"
@@ -224,11 +232,14 @@ on inventory click:
 	wait 1 tick
 	tfFxOpenMenu(player)
 
-# Handler separado: Skript registra este evento junto com o on death
-# existente no teamfight.sk. Não altera drops, estatísticas ou a lógica
-# principal da partida.
+# O script principal também trata a morte e pode mudar o estado para
+# "ending" no último abate. Aceitamos running/ending e fazemos o efeito
+# na posição do atacante (vivo), não no jogador morto/respawnando.
 on death of player:
-	if {tf::state} is "running":
+	if {tf::state} is "running" or "ending":
 		if attacker is a player:
 			if attacker is not victim:
-				tfFxPlay(victim)
+				set {_killer} to attacker
+				wait 1 tick
+			if {_killer} is online:
+				tfFxPlay({_killer})
