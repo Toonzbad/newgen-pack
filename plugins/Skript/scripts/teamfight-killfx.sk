@@ -2,11 +2,10 @@
 # TEAM FIGHT - Efeitos visuais de kill (módulo complementar)
 # Skript 2.9+ | Paper 1.21.11
 #
-# INSTALAÇÃO:
-# plugins/Skript/scripts/teamfight-killfx.sk
-# Módulo adicional; não substitui o teamfight.sk principal.
-# Recarregue com: /sk reload teamfight-killfx
-# /tfkillfx abre o menu; /tfkillfxtest testa o efeito selecionado.
+# Instale em plugins/Skript/scripts/teamfight-killfx.sk
+# Não substitui o teamfight.sk principal.
+# Reload: /sk reload teamfight-killfx
+# Menu: /tfkillfx | Teste: /tfkillfxtest
 # Permissão: practice.admin
 # ============================================================
 
@@ -23,19 +22,18 @@ on load:
 		set {tf::killfx::custom-sound} to "entity.warden.sonic_boom"
 
 function tfFxParticle(p: player, id: text, amount: integer, spread: number, speed: number):
-	execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.8 %{_spread}% %{_speed}% %{_amount}% force"
+	# Executado na localização do jogador vivo; apenas partículas sem dados especiais.
+	execute console command "execute at %{_p}% run particle minecraft:%{_id}% ~ ~1 ~ %{_spread}% 0.8 %{_spread}% %{_speed}% %{_amount}% force"
 
 function tfFxRing(p: player, id: text, radius: number, y: number, points: integer):
-	# Desenha um círculo com pontos de partículas ao redor do jogador.
 	loop integers from 1 to {_points}:
 		set {_angle} to ((360 / {_points}) * (loop-number - 1))
 		set {_x} to {_radius} * cos({_angle})
 		set {_z} to {_radius} * sin({_angle})
-		execute console command "execute at %{_p}% run minecraft:particle minecraft:%{_id}% ~%{_x}% ~%{_y}% ~%{_z}% 0 0 0 0 1 force"
+		execute console command "execute at %{_p}% run particle minecraft:%{_id}% ~%{_x}% ~%{_y}% ~%{_z}% 0 0 0 0 1 force"
 
 function tfFxSound(p: player, id: text):
-	# Som mais forte e audível para quem está perto do efeito.
-	execute console command "execute at %{_p}% run minecraft:playsound minecraft:%{_id}% master @a[distance=..32] ~ ~ ~ 2.2 0.8"
+	execute console command "execute at %{_p}% run playsound minecraft:%{_id}% master @a[distance=..32] ~ ~ ~ 2 0.8"
 
 function tfFxPlay(p: player):
 	set {_fx} to {tf::killfx}
@@ -46,53 +44,57 @@ function tfFxPlay(p: player):
 
 	if {_fx} is "warden":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "sculk_soul", 90, 1.2, 0.16)
-			tfFxParticle({_p}, "reverse_portal", 65, 1.3, 0.2)
-			tfFxRing({_p}, "sculk_soul", 2.4, 0.15, 24)
-			tfFxRing({_p}, "reverse_portal", 1.5, 1.1, 20)
+			tfFxParticle({_p}, "sonic_boom", 2, 0, 0)
+			tfFxParticle({_p}, "reverse_portal", 90, 1.3, 0.18)
+			tfFxParticle({_p}, "soul_fire_flame", 80, 1.1, 0.1)
+			tfFxRing({_p}, "reverse_portal", 2.8, 0.2, 32)
+			tfFxRing({_p}, "soul_fire_flame", 1.8, 1.25, 24)
 		set {_sound} to "entity.warden.sonic_boom"
 	else if {_fx} is "soulfire":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "soul_fire_flame", 100, 1.2, 0.12)
-			tfFxParticle({_p}, "soul", 70, 1, 0.12)
-			tfFxRing({_p}, "soul_fire_flame", 2.8, 0.15, 28)
-			tfFxRing({_p}, "soul", 2.1, 1.15, 24)
-			tfFxRing({_p}, "soul_fire_flame", 1.2, 2.1, 20)
+			tfFxParticle({_p}, "soul_fire_flame", 130, 1.25, 0.13)
+			tfFxParticle({_p}, "soul", 90, 1.1, 0.12)
+			tfFxRing({_p}, "soul_fire_flame", 3, 0.15, 32)
+			tfFxRing({_p}, "soul", 2.3, 1.15, 28)
+			tfFxRing({_p}, "soul_fire_flame", 1.5, 2.1, 24)
 		set {_sound} to "block.soul_sand.break"
 	else if {_fx} is "fire":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "flame", 100, 1.1, 0.12)
-			tfFxParticle({_p}, "lava", 28, 0.8, 0.08)
-			tfFxRing({_p}, "flame", 2.5, 0.2, 24)
-			tfFxRing({_p}, "lava", 1.6, 1.2, 16)
+			tfFxParticle({_p}, "flame", 130, 1.2, 0.13)
+			tfFxParticle({_p}, "lava", 35, 0.8, 0.08)
+			tfFxRing({_p}, "flame", 2.8, 0.2, 32)
+			tfFxRing({_p}, "lava", 1.8, 1.15, 20)
 		set {_sound} to "entity.generic.explode"
 	else if {_fx} is "sakura":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "cherry_leaves", 140, 1.5, 0.08)
-			tfFxParticle({_p}, "happy_villager", 45, 1.1, 0.12)
-			tfFxRing({_p}, "cherry_leaves", 3, 0.2, 32)
-			tfFxRing({_p}, "cherry_leaves", 2.2, 1.1, 28)
-			tfFxRing({_p}, "cherry_leaves", 1.3, 2, 20)
+			tfFxParticle({_p}, "cherry_leaves", 180, 1.6, 0.1)
+			tfFxParticle({_p}, "happy_villager", 55, 1.2, 0.12)
+			tfFxParticle({_p}, "end_rod", 35, 0.9, 0.08)
+			tfFxRing({_p}, "cherry_leaves", 3.2, 0.2, 36)
+			tfFxRing({_p}, "cherry_leaves", 2.4, 1.15, 32)
+			tfFxRing({_p}, "cherry_leaves", 1.5, 2.1, 24)
 		set {_sound} to "block.cherry_leaves.break"
 	else if {_fx} is "lightning":
 		if {tf::killfx::particles} is true:
 			tfFxParticle({_p}, "flash", 1, 0, 0)
-			tfFxParticle({_p}, "electric_spark", 90, 1.2, 0.2)
-			tfFxRing({_p}, "electric_spark", 2.5, 0.2, 24)
+			tfFxParticle({_p}, "end_rod", 100, 1.2, 0.2)
+			tfFxParticle({_p}, "crit", 70, 1.1, 0.15)
+			tfFxRing({_p}, "end_rod", 2.8, 0.2, 32)
 		set {_sound} to "entity.lightning_bolt.impact"
 	else if {_fx} is "totem":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "totem_of_undying", 100, 1.1, 0.14)
-			tfFxParticle({_p}, "happy_villager", 50, 0.9, 0.12)
-			tfFxRing({_p}, "totem_of_undying", 2.4, 0.2, 24)
-			tfFxRing({_p}, "totem_of_undying", 1.5, 1.2, 20)
+			tfFxParticle({_p}, "totem_of_undying", 130, 1.2, 0.14)
+			tfFxParticle({_p}, "happy_villager", 60, 1, 0.12)
+			tfFxRing({_p}, "totem_of_undying", 2.8, 0.2, 32)
+			tfFxRing({_p}, "totem_of_undying", 1.8, 1.25, 24)
 		set {_sound} to "item.totem.use"
 	else if {_fx} is "ender":
 		if {tf::killfx::particles} is true:
-			tfFxParticle({_p}, "portal", 100, 1.2, 0.45)
-			tfFxParticle({_p}, "reverse_portal", 70, 1, 0.18)
-			tfFxRing({_p}, "portal", 2.6, 0.2, 24)
-			tfFxRing({_p}, "reverse_portal", 1.6, 1.2, 20)
+			tfFxParticle({_p}, "portal", 130, 1.2, 0.35)
+			tfFxParticle({_p}, "reverse_portal", 100, 1.1, 0.18)
+			tfFxParticle({_p}, "end_rod", 40, 0.9, 0.1)
+			tfFxRing({_p}, "portal", 2.8, 0.2, 32)
+			tfFxRing({_p}, "reverse_portal", 1.8, 1.25, 24)
 		set {_sound} to "block.portal.trigger"
 	else if {_fx} is "custom":
 		if {tf::killfx::particles} is true:
@@ -120,53 +122,44 @@ function tfFxOpenMenu(p: player):
 	set {_label} to "&eWarden"
 	if {_current} is "warden":
 		set {_label} to "&a✔ &eWarden"
-	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Anel sculk/portal e som grave" and "&8Clique para selecionar"
-
+	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Pulso sonic boom e anéis sculk" and "&8Clique para selecionar"
 	set {_label} to "&eSoul fire"
 	if {_current} is "soulfire":
 		set {_label} to "&a✔ &eSoul fire"
 	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Três círculos de fogo das almas" and "&8Clique para selecionar"
-
 	set {_label} to "&eFogo"
 	if {_current} is "fire":
 		set {_label} to "&a✔ &eFogo"
 	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Explosão de chamas e anel de fogo" and "&8Clique para selecionar"
-
 	set {_label} to "&eSakura"
 	if {_current} is "sakura":
 		set {_label} to "&a✔ &eSakura"
 	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Chuva de pétalas e círculos de sakura" and "&8Clique para selecionar"
-
 	set {_label} to "&eRelâmpago"
 	if {_current} is "lightning":
 		set {_label} to "&a✔ &eRelâmpago"
-	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas e anel elétrico" and "&8Clique para selecionar"
-
+	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Clarão, faíscas e anel elétrico" and "&8Clique para selecionar"
 	set {_label} to "&eTotem"
 	if {_current} is "totem":
 		set {_label} to "&a✔ &eTotem"
 	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Explosão verde e dois anéis" and "&8Clique para selecionar"
-
 	set {_label} to "&eEnder"
 	if {_current} is "ender":
 		set {_label} to "&a✔ &eEnder"
 	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Nuvem de portal e círculos" and "&8Clique para selecionar"
-
 	set {_label} to "&ePersonalizado"
 	if {_current} is "custom":
 		set {_label} to "&a✔ &ePersonalizado"
 	set slot 7 of {_g} to amethyst shard named "%{_label}%" with lore "&7Usa as opções personalizadas abaixo" and "&8Clique para selecionar"
-
 	set {_label} to "&cDesativado"
 	if {_current} is "off":
 		set {_label} to "&a✔ &cDesativado"
 	set slot 8 of {_g} to barrier named "%{_label}%" with lore "&7Não mostrar efeitos de kill" and "&8Clique para selecionar"
-
 	set slot 11 of {_g} to glowstone dust named "&ePartículas: %{_particle-toggle}%" with lore "&7Clique para ligar ou desligar"
 	set slot 13 of {_g} to note block named "&eSons: %{_sound-toggle}%" with lore "&7Clique para ligar ou desligar"
 	set slot 15 of {_g} to book named "&bPartícula personalizada" with lore "&7Atual: &f%{tf::killfx::custom-particle}%" and "&8Clique para alternar a partícula"
 	set slot 16 of {_g} to jukebox named "&bSom personalizado" with lore "&7Atual: &f%{tf::killfx::custom-sound}%" and "&8Clique para alternar o som"
-	set slot 22 of {_g} to paper named "&7Selecionado: &f%{_current}%" with lore "&8A configuração é salva automaticamente"
+	set slot 22 of {_g} to paper named "&7Selecionado: &f%{_current}%" with lore "&8Configuração salva automaticamente"
 	open {_g} to {_p}
 
 command /tfkillfx:
@@ -181,7 +174,7 @@ command /tfkillfxtest:
 			send "{@prefix} &cO efeito está desativado no menu." to player
 			stop
 		tfFxPlay(player)
-		send "{@prefix} &aTeste do efeito enviado. Selecionado: &f%{tf::killfx}%" to player
+		send "{@prefix} &aTeste enviado. Selecionado: &f%{tf::killfx}% &8| partículas: %{tf::killfx::particles}% | som: %{tf::killfx::sound}%" to player
 
 on inventory click:
 	name of event-inventory is "&8Efeitos de kill"
@@ -220,29 +213,27 @@ on inventory click:
 	else if {_slot} is 15:
 		set {_current} to {tf::killfx::custom-particle}
 		if {_current} is "cherry_leaves":
-			set {tf::killfx::custom-particle} to "sculk_soul"
-		else if {_current} is "sculk_soul":
 			set {tf::killfx::custom-particle} to "soul_fire_flame"
 		else if {_current} is "soul_fire_flame":
 			set {tf::killfx::custom-particle} to "flame"
 		else if {_current} is "flame":
-			set {tf::killfx::custom-particle} to "electric_spark"
-		else if {_current} is "electric_spark":
-			set {tf::killfx::custom-particle} to "totem_of_undying"
-		else if {_current} is "totem_of_undying":
+			set {tf::killfx::custom-particle} to "end_rod"
+		else if {_current} is "end_rod":
 			set {tf::killfx::custom-particle} to "portal"
+		else if {_current} is "portal":
+			set {tf::killfx::custom-particle} to "totem_of_undying"
 		else:
 			set {tf::killfx::custom-particle} to "cherry_leaves"
 		set {tf::killfx} to "custom"
 	else if {_slot} is 16:
 		set {_current} to {tf::killfx::custom-sound}
 		if {_current} is "entity.warden.sonic_boom":
-			set {tf::killfx::custom-sound} to "block.soul_sand.hit"
-		else if {_current} is "block.soul_sand.hit":
+			set {tf::killfx::custom-sound} to "block.soul_sand.break"
+		else if {_current} is "block.soul_sand.break":
 			set {tf::killfx::custom-sound} to "entity.blaze.shoot"
 		else if {_current} is "entity.blaze.shoot":
-			set {tf::killfx::custom-sound} to "block.cherry_leaves.place"
-		else if {_current} is "block.cherry_leaves.place":
+			set {tf::killfx::custom-sound} to "block.cherry_leaves.break"
+		else if {_current} is "block.cherry_leaves.break":
 			set {tf::killfx::custom-sound} to "entity.lightning_bolt.impact"
 		else if {_current} is "entity.lightning_bolt.impact":
 			set {tf::killfx::custom-sound} to "item.totem.use"
@@ -256,8 +247,7 @@ on inventory click:
 	wait 1 tick
 	tfFxOpenMenu(player)
 
-# Toca o efeito na localização do atacante vivo, não na vítima morta.
-# O estado ending também é válido para o último abate da partida.
+# Executa perto do atacante vivo. Também cobre o estado ending do último kill.
 on death of player:
 	if {tf::state} is "running" or "ending":
 		if attacker is a player:
