@@ -97,58 +97,57 @@ function tfFxOpenMenu(p: player):
 	set {_label} to "&eWarden"
 	if {_current} is "warden":
 		set {_label} to "&a✔ &eWarden"
-	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e sonic boom", "&8Clique para selecionar"
+	set slot 0 of {_g} to sculk catalyst named "%{_label}%" with lore "&7Sculk soul e sonic boom" and "&8Clique para selecionar"
 
 	set {_label} to "&eSoul fire"
 	if {_current} is "soulfire":
 		set {_label} to "&a✔ &eSoul fire"
-	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Chamas azuis e partículas de alma", "&8Clique para selecionar"
+	set slot 1 of {_g} to soul soil named "%{_label}%" with lore "&7Chamas azuis e partículas de alma" and "&8Clique para selecionar"
 
 	set {_label} to "&eFogo"
 	if {_current} is "fire":
 		set {_label} to "&a✔ &eFogo"
-	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Chamas e lava", "&8Clique para selecionar"
+	set slot 2 of {_g} to blaze powder named "%{_label}%" with lore "&7Chamas e lava" and "&8Clique para selecionar"
 
 	set {_label} to "&eSakura"
 	if {_current} is "sakura":
 		set {_label} to "&a✔ &eSakura"
-	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Folhas de cerejeira e partículas verdes", "&8Clique para selecionar"
+	set slot 3 of {_g} to cherry sapling named "%{_label}%" with lore "&7Folhas de cerejeira e partículas verdes" and "&8Clique para selecionar"
 
 	set {_label} to "&eRelâmpago"
 	if {_current} is "lightning":
 		set {_label} to "&a✔ &eRelâmpago"
-	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas elétricas", "&8Clique para selecionar"
+	set slot 4 of {_g} to lightning rod named "%{_label}%" with lore "&7Faíscas elétricas" and "&8Clique para selecionar"
 
 	set {_label} to "&eTotem"
 	if {_current} is "totem":
 		set {_label} to "&a✔ &eTotem"
-	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Efeito de totem e aldeão feliz", "&8Clique para selecionar"
+	set slot 5 of {_g} to totem of undying named "%{_label}%" with lore "&7Efeito de totem e aldeão feliz" and "&8Clique para selecionar"
 
 	set {_label} to "&eEnder"
 	if {_current} is "ender":
 		set {_label} to "&a✔ &eEnder"
-	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Portal e partículas reversas", "&8Clique para selecionar"
+	set slot 6 of {_g} to ender pearl named "%{_label}%" with lore "&7Portal e partículas reversas" and "&8Clique para selecionar"
 
 	set {_label} to "&ePersonalizado"
 	if {_current} is "custom":
 		set {_label} to "&a✔ &ePersonalizado"
-	set slot 7 of {_g} to amethyst shard named "%{_label}%" with lore "&7Usa as opções personalizadas abaixo", "&8Clique para selecionar"
+	set slot 7 of {_g} to amethyst shard named "%{_label}%" with lore "&7Usa as opções personalizadas abaixo" and "&8Clique para selecionar"
 
 	set {_label} to "&cDesativado"
 	if {_current} is "off":
 		set {_label} to "&a✔ &cDesativado"
-	set slot 8 of {_g} to barrier named "%{_label}%" with lore "&7Não mostrar efeitos de kill", "&8Clique para selecionar"
+	set slot 8 of {_g} to barrier named "%{_label}%" with lore "&7Não mostrar efeitos de kill" and "&8Clique para selecionar"
 
 	set slot 11 of {_g} to glowstone dust named "&ePartículas: %{_particle-toggle}%" with lore "&7Clique para ligar ou desligar"
 	set slot 13 of {_g} to note block named "&eSons: %{_sound-toggle}%" with lore "&7Clique para ligar ou desligar"
-	set slot 15 of {_g} to book named "&bPartícula personalizada" with lore "&7Atual: &f%{tf::killfx::custom-particle}%", "&8Clique para alternar a partícula"
-	set slot 16 of {_g} to music disc named "&bSom personalizado" with lore "&7Atual: &f%{tf::killfx::custom-sound}%", "&8Clique para alternar o som"
+	set slot 15 of {_g} to book named "&bPartícula personalizada" with lore "&7Atual: &f%{tf::killfx::custom-particle}%" and "&8Clique para alternar a partícula"
+	set slot 16 of {_g} to jukebox named "&bSom personalizado" with lore "&7Atual: &f%{tf::killfx::custom-sound}%" and "&8Clique para alternar o som"
 	set slot 22 of {_g} to paper named "&7Selecionado: &f%{_current}%" with lore "&8A configuração é salva automaticamente"
 	open {_g} to {_p}
 
 command /tfkillfx:
 	permission: practice.admin
-	permission message: {@prefix} &cSem permissão.
 	trigger:
 		tfFxOpenMenu(player)
 
